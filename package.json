@@ -1,0 +1,15 @@
+{
+  "name": "@brightdesk/services",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional self-hosted services for Brightdesk products.",
+  "engines": {
+    "node": "24.22.2"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test",
+    "check": "node --check src/main.js && node --check src/server.js && node --check src/store.js && node --check src/credentials.js && node --check src/constants.js && node --check test/services.test.js"
+  }
+}
