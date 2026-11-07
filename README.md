@@ -2,7 +2,11 @@
 
 Optional, self-hosted services for Brightdesk. The service layer is designed to add secure device management, workspace-scoped synchronisation, user-controlled storage and background processing without making a hosted cloud, subscription or permanent internet connection mandatory.
 
-**Status: early foundation — not production-ready.** The current implementation provides a health endpoint, administrator-controlled device enrolment and revocation, product-scoped device tokens, workspace isolation, and revision-checked storage for opaque sync payloads. Product integration, client-side encryption and key recovery, account identity, a production database, backups, deployment hardening and operational monitoring remain future work.
+**Status: early foundation — not production-ready.** The current implementation provides a health endpoint, administrator-controlled device enrolment and revocation, product-scoped device tokens, workspace isolation, and revision-checked storage for opaque sync payloads. Product integration, client-side encryption and key recovery, a production database, backups, deployment hardening and operational monitoring remain future work. **Brightdesk will not have user accounts or sign-in.**
+
+## No-account design
+
+Brightdesk Suite and all ten products will not require or offer user accounts, sign-in, email/password registration, cloud identities or account-based subscriptions. Services uses device-level pairing/credentials only when optional device synchronisation is enabled. Those device credentials identify a device, not a person or customer account. Local use must never require a Services connection, account, or internet access. The administrator enrolment secret is an owner-operated service configuration secret, not a user login.
 
 ## Brightdesk boundaries
 
