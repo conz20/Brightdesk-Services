@@ -17,7 +17,7 @@
 ## Not yet implemented or verified
 
 - Client-side authenticated encryption, key derivation, key exchange, rotation and recovery.
-- User, account and organisation identity, multi-factor authentication, and administrator role separation.
+- No user/account identity system is planned. Brightdesk must not add user accounts, sign-in, email/password registration, or account recovery. Future security work applies to optional device pairing and the service-operator secret only.
 - TLS in the service process, certificate automation or proxy configuration verification. Remote deployments must use a trusted TLS reverse proxy.
 - Distributed rate limiting, abuse protection, audit log retention and alerting.
 - Database migrations, multi-process concurrency, backup/restore and disaster recovery.
