@@ -1,0 +1,64 @@
+# Brightdesk Services API v1
+
+All request and response bodies are JSON unless noted. The service sets Cache-Control: no-store and X-Content-Type-Options: nosniff. Request bodies are limited to 1 MiB; sync ciphertext is limited to 768 KiB decoded.
+
+## Health
+
+GET /health — public liveness response.
+
+~~~json
+{"status":"ok","service":"brightdesk-services","apiVersion":"v1"}
+~~~
+
+## Administrator authentication
+
+Administrator routes require Authorization: Bearer <BRIGHTDESK_SERVICES_ENROLLMENT_SECRET>. Use a unique secret of at least 32 bytes. Generate and store it outside the repository. Do not place it in product clients.
+
+### Enrol a device
+
+POST /v1/devices/enroll
+
+~~~json
+{
+  "name": "My Mac",
+  "workspaceId": "personal",
+  "products": ["pages", "notes", "workspace"]
+}
+~~~
+
+workspaceId is optional and defaults to default. Product IDs must be unique and drawn from the ten supported products. On success, the service returns 201 with device metadata and a new device token. The token is returned once. Only its SHA-256 hash is persisted.
+
+### List devices
+
+GET /v1/devices — returns enrolled device metadata. Requires the administrator secret. Token hashes and raw tokens are never returned.
+
+### Revoke a device
+
+POST /v1/devices/{deviceId}/revoke — marks the device revoked. Its token is rejected on subsequent requests.
+
+## Device authentication
+
+Device endpoints require Authorization: Bearer <deviceToken>.
+
+GET /v1/devices/me returns the authenticated device metadata and granted product scopes.
+
+## Sync
+
+GET /v1/sync/{productId}/{documentId} reads the current opaque payload. A missing document returns 404.
+
+PUT /v1/sync/{productId}/{documentId} writes a new revision:
+
+~~~json
+{
+  "expectedRevision": 0,
+  "ciphertext": "<base64-encoded-client-encrypted-payload>"
+}
+~~~
+
+New documents start at revision 1. The caller must provide the revision it last read. When the current revision differs, the service returns 409 with {"error":"revision_conflict","currentRevision":N}. The service does not decrypt or verify the cryptographic strength of the payload; encryption and integrity protection must happen client-side.
+
+Sync document IDs are limited to 1–128 safe ASCII characters. Workspace, product and document ID form the storage partition key.
+
+## Error responses
+
+Errors use {"error":"message"} with suitable HTTP status codes: 400 invalid request; 401 missing or invalid credentials; 403 product scope denied; 404 unknown endpoint/product/document; 409 revision conflict; 413 request too large; 415 unsupported content type; 500 unexpected service error.
