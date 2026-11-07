@@ -1,6 +1,6 @@
 # Brightdesk Services API v1
 
-**No-account contract:** this API has no user registration, login, email/password, profile, account recovery, or customer identity endpoints. Device tokens identify enrolled devices only. The administrator secret is an operator credential for managing the optional service, not a Brightdesk user login. All request and response bodies are JSON unless noted. The service sets Cache-Control: no-store and X-Content-Type-Options: nosniff. Request bodies are limited to 1 MiB; sync ciphertext is limited to 768 KiB decoded.
+**Permanent customer boundary:** Brightdesk is free forever and has no subscriptions or paid tiers. This API has no user registration, customer login, passwords, profiles, account recovery, billing or customer identity endpoints. Device tokens identify enrolled devices only. The administrator secret is an operator credential for managing the optional service, not a Brightdesk user login. All request and response bodies are JSON unless noted. The service sets Cache-Control: no-store and X-Content-Type-Options: nosniff. Request bodies are limited to 1 MiB; sync ciphertext is limited to 768 KiB decoded.
 
 ## Health
 
