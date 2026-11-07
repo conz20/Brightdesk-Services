@@ -1,0 +1,34 @@
+# Security baseline and remaining work
+
+## Implemented in the initial foundation
+
+- Administrator enrolment secret must be at least 32 bytes.
+- Device tokens use 256 bits of random entropy and are returned only at enrolment.
+- Only SHA-256 hashes of device tokens are persisted.
+- Credential string comparisons use constant-time digest comparison.
+- Device tokens are scoped to explicit Brightdesk product IDs and a workspace.
+- Revoked tokens are rejected on the next request.
+- Sync writes use expected revisions to prevent silent last-writer-wins overwrites.
+- The server stores opaque sync payloads and does not log tokens or payload contents.
+- Request and ciphertext sizes are bounded; sync document identifiers are validated.
+- The service binds to loopback by default. Non-loopback binding requires an explicit acknowledgement.
+- State files are written with restrictive file permissions where the operating system supports them.
+
+## Not yet implemented or verified
+
+- Client-side authenticated encryption, key derivation, key exchange, rotation and recovery.
+- User, account and organisation identity, multi-factor authentication, and administrator role separation.
+- TLS in the service process, certificate automation or proxy configuration verification. Remote deployments must use a trusted TLS reverse proxy.
+- Distributed rate limiting, abuse protection, audit log retention and alerting.
+- Database migrations, multi-process concurrency, backup/restore and disaster recovery.
+- Data retention, export, deletion and privacy request workflows.
+- Formal threat modelling, independent security review and penetration testing.
+
+## Deployment rules
+
+- Keep the service bound to 127.0.0.1 unless a reviewed deployment requires otherwise.
+- Never expose the HTTP listener directly to the public internet. Use a trusted TLS reverse proxy and network controls.
+- Keep the administrator secret in the deployment secret store or environment; never commit it.
+- Protect and back up the data directory. The current JSON state store is not encrypted at rest by this code.
+- Use separate workspace identifiers for separate data groups. Workspace identifiers are not a substitute for a full account/tenant authorisation system.
+- Treat this implementation as an early development foundation, not a production security certification.
