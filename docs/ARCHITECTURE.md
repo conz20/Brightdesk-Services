@@ -60,3 +60,8 @@ The server stores payloads as opaque base64 strings and never attempts to decryp
 - Owning product documents or implementing their business rules.
 - Public internet exposure without a TLS-terminating deployment boundary.
 - Production readiness, multi-instance operation or high availability.
+
+
+## Superseding customer connectivity decision
+
+The Suite and all ten products are free forever and must not contain subscriptions, billing, user accounts, sign-in, passwords or customer profiles. Customer product use must be fully local and offline. The only permitted internet activity in customer-facing software is checking, downloading and installing official Suite and individual-product updates. No customer cloud sync, remote storage, remote AI, telemetry, analytics, crash reporting, advertising or online collaboration is approved. The current device-enrolment and sync API in this repository is an experimental owner-operated foundation only; it is not a customer product feature and must not be integrated into customer clients or release packages. Keep it disconnected from customer runtime architecture unless the owner explicitly changes this rule.
