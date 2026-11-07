@@ -10,9 +10,9 @@
 - Keep AI, product logic, native engine code and release tooling in their existing owners.
 - Avoid paid hosted dependencies and third-party runtime packages in the initial service foundation.
 
-## Product-wide no-account requirement
+## Permanent free and no-account requirement
 
-There are no user accounts in Brightdesk Suite or any of the ten product applications. Do not add sign-up, sign-in, email/password, user profiles, cloud identity, account recovery, or account-based billing. Optional synchronisation may use device pairing and device-scoped credentials; these represent devices only and must not become person/customer accounts. The administrator enrolment secret is for the self-hosted service operator only, not an end-user login. Every product must remain fully usable locally without Services, accounts, or an internet connection.
+Brightdesk is free forever. Do not add subscriptions, paid tiers, premium features or account-based restrictions. There are no user accounts, customer passwords or customer profiles in Brightdesk Suite or any of the ten product areas. Do not add sign-up, sign-in, email registration, cloud identity or account recovery. Customers must never have to log in, create an account, enter a password or pay to use Brightdesk. Optional synchronisation may use device pairing and device-scoped credentials; these represent devices only and must not become person/customer accounts. The administrator enrolment secret is for the self-hosted service operator only, not an end-user login. Every product must remain fully usable locally without Services, accounts, or an internet connection.
 
 ## Current building blocks
 
