@@ -32,3 +32,8 @@
 - Protect and back up the data directory. The current JSON state store is not encrypted at rest by this code.
 - Use separate workspace identifiers for separate data groups. Workspace identifiers are data-separation labels only; they do not identify a person or create an account/tenant model.
 - Treat this implementation as an early development foundation, not a production security certification.
+
+
+## Customer connectivity and identity prohibition
+
+Customer-facing Brightdesk software is free forever, requires no accounts, passwords or profiles, and must remain fully usable offline. The only permitted customer-runtime internet traffic is official Suite and individual-product update checking, downloading and installation. Do not introduce customer sync, remote storage, remote AI providers, telemetry, analytics, crash reporting, advertising or other online services. The service API in this repository is not approved for customer use or product integration; its administrator secret is an owner/developer operations control only, never a customer credential or login.
