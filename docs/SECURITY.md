@@ -30,5 +30,5 @@
 - Never expose the HTTP listener directly to the public internet. Use a trusted TLS reverse proxy and network controls.
 - Keep the administrator secret in the deployment secret store or environment; never commit it.
 - Protect and back up the data directory. The current JSON state store is not encrypted at rest by this code.
-- Use separate workspace identifiers for separate data groups. Workspace identifiers are not a substitute for a full account/tenant authorisation system.
+- Use separate workspace identifiers for separate data groups. Workspace identifiers are data-separation labels only; they do not identify a person or create an account/tenant model.
 - Treat this implementation as an early development foundation, not a production security certification.
