@@ -63,3 +63,8 @@ The sync API accepts base64-encoded opaque payloads. It does **not** encrypt dat
 ## Reference and originality
 
 The public storytold/artcraft-services repository was reviewed as an architectural reference for service boundaries, API routing, background work and storage. Brightdesk Services is an independent implementation. No ArtCraft source code, assets or proprietary implementation is copied into this repository. Its published licence is restrictive; no code reuse is assumed.
+
+
+## Customer network boundary — not a customer feature
+
+Brightdesk customer software is free forever and has no subscriptions, paid tiers, billing, accounts, sign-in, passwords or profiles. Customer products must remain usable offline. Their only permitted internet activity is checking, downloading and installing official Suite and individual-product updates. This Services repository's device-enrolment and synchronisation API is an experimental, owner-operated development foundation only; it is not approved for customer use, must not be connected to the Suite or product clients, and must not be presented as cloud sync or a customer feature. Do not add customer-facing network dependencies. GitHub access is for owner/developer maintenance only.
