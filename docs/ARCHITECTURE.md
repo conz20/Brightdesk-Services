@@ -1,0 +1,58 @@
+# Brightdesk Services architecture
+
+**Status:** early implementation baseline; production architecture still requires review.
+
+## Goals
+
+- Provide optional device and sync services for the ten Brightdesk products.
+- Preserve offline-first product operation and user control over hosting and data.
+- Use versioned, documented contracts with product-specific permissions.
+- Keep AI, product logic, native engine code and release tooling in their existing owners.
+- Avoid paid hosted dependencies and third-party runtime packages in the initial service foundation.
+
+## Current building blocks
+
+~~~text
+Brightdesk product clients
+        |
+        | HTTPS via trusted reverse proxy in remote deployments
+        v
+Brightdesk Services HTTP API
+  |-- administrator enrolment and device revocation
+  |-- device token authentication and product scopes
+  |-- workspace-scoped sync read/write with revision checks
+  |
+  v
+Single-process JSON state store
+  |-- device metadata and token hashes
+  |-- opaque sync payloads and revision metadata
+~~~
+
+The API uses Node.js built-in HTTP and crypto modules. The current state store writes a temporary file and atomically renames it to reduce the chance of a partially written state file. Mutations are serialised within one process. This is not a multi-process lock or a horizontally scalable database.
+
+## Workspace and product isolation
+
+Each enrolled device has a workspace identifier and an explicit set of product identifiers. Sync keys are partitioned by workspace, product and document identifier. A device may only read and write products included in its device token scope. Devices enrolled into the same workspace and product scope can synchronise the same document identifiers.
+
+Workspace assignment is currently an administrator-controlled label, not a complete user/account/organisation identity system. The default workspace is "default"; administrators should assign distinct workspace IDs where isolation is required.
+
+## Data and encryption boundary
+
+The server stores payloads as opaque base64 strings and never attempts to decrypt them. It does not currently implement client-side encryption, key exchange, identity recovery or end-to-end key management. Those responsibilities must be designed and implemented in the product clients before the service can claim end-to-end encryption. TLS is required in remote deployments through a trusted reverse proxy.
+
+## Decisions and future stages
+
+1. **Keep services optional.** Products remain functional offline if no service is configured or reachable.
+2. **Start with a small dependency-free API.** Use the Node.js runtime already targeted by the Brightdesk desktop ecosystem; keep runtime dependencies at zero for the first foundation.
+3. **Use versioned HTTP contracts.** Current endpoints live under /v1; incompatible changes require a new version or an explicit migration plan.
+4. **Keep the initial store replaceable.** Add a storage interface and migrate to SQLite/PostgreSQL only after the data model, migrations, backup/restore and operational requirements are agreed and tested.
+5. **Add capabilities in gated stages.** Identity and workspace ownership; audited client encryption/key recovery; persistent database migrations; backup and restore; durable background jobs; storage adapters; monitoring and product integration.
+
+## Non-goals of this first increment
+
+- A hosted Brightdesk cloud or mandatory account service.
+- Billing, subscriptions or metered provider access.
+- AI models, prompts, model routing or agent orchestration.
+- Owning product documents or implementing their business rules.
+- Public internet exposure without a TLS-terminating deployment boundary.
+- Production readiness, multi-instance operation or high availability.
