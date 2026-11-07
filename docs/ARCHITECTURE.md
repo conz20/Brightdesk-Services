@@ -10,6 +10,10 @@
 - Keep AI, product logic, native engine code and release tooling in their existing owners.
 - Avoid paid hosted dependencies and third-party runtime packages in the initial service foundation.
 
+## Product-wide no-account requirement
+
+There are no user accounts in Brightdesk Suite or any of the ten product applications. Do not add sign-up, sign-in, email/password, user profiles, cloud identity, account recovery, or account-based billing. Optional synchronisation may use device pairing and device-scoped credentials; these represent devices only and must not become person/customer accounts. The administrator enrolment secret is for the self-hosted service operator only, not an end-user login. Every product must remain fully usable locally without Services, accounts, or an internet connection.
+
 ## Current building blocks
 
 ~~~text
@@ -34,7 +38,7 @@ The API uses Node.js built-in HTTP and crypto modules. The current state store w
 
 Each enrolled device has a workspace identifier and an explicit set of product identifiers. Sync keys are partitioned by workspace, product and document identifier. A device may only read and write products included in its device token scope. Devices enrolled into the same workspace and product scope can synchronise the same document identifiers.
 
-Workspace assignment is currently an administrator-controlled label, not a complete user/account/organisation identity system. The default workspace is "default"; administrators should assign distinct workspace IDs where isolation is required.
+Workspace assignment is an administrator-controlled label for separating device data. It is not a user account, person identity, organisation identity, or sign-in system. Do not evolve it into an account model. The default workspace is "default"; administrators should assign distinct workspace IDs where isolation is required.
 
 ## Data and encryption boundary
 
