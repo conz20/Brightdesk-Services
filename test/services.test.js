@@ -122,6 +122,42 @@ test('revocation rejects inherited property names without mutating prototypes', 
   }
 });
 
+test('JSON endpoints reject lookalike media types and non-UTF-8 charsets', async (t) => {
+  const { baseUrl } = await withServer(t);
+  const unsupportedTypes = [
+    'application/jsonp',
+    'application/jsonx',
+    'text/json',
+    'application/json; charset=utf-16'
+  ];
+
+  for (const contentType of unsupportedTypes) {
+    const response = await fetch(baseUrl + '/v1/devices/enroll', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ' + ADMIN_SECRET,
+        'content-type': contentType
+      },
+      body: JSON.stringify({ name: 'Test device', products: ['pages'] })
+    });
+    assert.equal(response.status, 415, contentType);
+  }
+});
+
+test('JSON endpoints accept a declared UTF-8 charset', async (t) => {
+  const { baseUrl } = await withServer(t);
+  const response = await fetch(baseUrl + '/v1/devices/enroll', {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer ' + ADMIN_SECRET,
+      'content-type': 'Application/JSON; charset="UTF-8"'
+    },
+    body: JSON.stringify({ name: 'UTF-8 device', products: ['pages'] })
+  });
+
+  assert.equal(response.status, 201);
+});
+
 test('JSON endpoints reject invalid UTF-8 request bodies', async (t) => {
   const { baseUrl } = await withServer(t);
   const body = Buffer.concat([
