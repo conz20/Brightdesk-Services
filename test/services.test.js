@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { request as httpRequest } from 'node:http';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { MAX_BODY_BYTES } from '../src/constants.js';
 import { createServicesServer } from '../src/server.js';
 import { JsonStateStore } from '../src/store.js';
 
@@ -156,6 +158,38 @@ test('JSON endpoints accept a declared UTF-8 charset', async (t) => {
   });
 
   assert.equal(response.status, 201);
+});
+
+test('chunked JSON requests enforce the body size limit without Content-Length', async (t) => {
+  const { baseUrl } = await withServer(t);
+  const body = Buffer.concat([
+    Buffer.from('{"name":"'),
+    Buffer.alloc(MAX_BODY_BYTES, 0x61),
+    Buffer.from('","products":["pages"]}')
+  ]);
+
+  const response = await new Promise((resolve, reject) => {
+    const request = httpRequest(baseUrl + '/v1/devices/enroll', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ' + ADMIN_SECRET,
+        'content-type': 'application/json'
+      }
+    }, (incoming) => {
+      const chunks = [];
+      incoming.on('data', (chunk) => chunks.push(chunk));
+      incoming.on('end', () => resolve({
+        statusCode: incoming.statusCode,
+        body: Buffer.concat(chunks).toString('utf8')
+      }));
+    });
+
+    request.on('error', reject);
+    request.write(body.subarray(0, Math.floor(body.length / 2)));
+    request.end(body.subarray(Math.floor(body.length / 2)));
+  });
+
+  assert.equal(response.statusCode, 413);
 });
 
 test('JSON endpoints reject invalid UTF-8 request bodies', async (t) => {
