@@ -122,6 +122,26 @@ test('revocation rejects inherited property names without mutating prototypes', 
   }
 });
 
+test('JSON endpoints reject invalid UTF-8 request bodies', async (t) => {
+  const { baseUrl } = await withServer(t);
+  const body = Buffer.concat([
+    Buffer.from('{"name":"Device '),
+    Buffer.from([0xff]),
+    Buffer.from('","products":["pages"]}')
+  ]);
+
+  const response = await fetch(baseUrl + '/v1/devices/enroll', {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer ' + ADMIN_SECRET,
+      'content-type': 'application/json'
+    },
+    body
+  });
+
+  assert.equal(response.status, 400);
+});
+ 
 test('sync rejects malformed ciphertext and unsupported product names', async (t) => {
   const { baseUrl } = await withServer(t);
   const { body: enrolled } = await enroll(baseUrl, ['pages']);
