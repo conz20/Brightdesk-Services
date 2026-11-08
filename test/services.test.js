@@ -321,3 +321,25 @@ test('workspace and product isolation survives colon-containing identifiers', as
   });
   assert.equal(crossScopeRead.status, 404);
 });
+
+test('enrolment rejects an explicitly invalid workspace ID instead of using the default workspace', async (t) => {
+  const { baseUrl } = await withServer(t);
+  const response = await fetch(baseUrl + '/v1/devices/enroll', {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer ' + ADMIN_SECRET,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      name: 'Invalid workspace device',
+      products: ['pages'],
+      workspaceId: 123
+    })
+  });
+
+  assert.equal(response.status, 400);
+  const listed = await fetch(baseUrl + '/v1/devices', {
+    headers: { authorization: 'Bearer ' + ADMIN_SECRET }
+  });
+  assert.deepEqual((await listed.json()).devices, []);
+});
