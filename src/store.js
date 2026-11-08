@@ -92,6 +92,7 @@ export class JsonStateStore {
 
   async revokeDevice(deviceId, revokedAt = new Date().toISOString()) {
     return this.#mutate((state) => {
+      if (!Object.hasOwn(state.devices, deviceId)) return null;
       const device = state.devices[deviceId];
       if (!device) return null;
       device.revokedAt = device.revokedAt ?? revokedAt;
