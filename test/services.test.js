@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { request as httpRequest } from 'node:http';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MAX_BODY_BYTES } from '../src/constants.js';
@@ -273,4 +273,27 @@ test('administrator can list enrolled devices without exposing token hashes', as
   const body = await response.json();
   assert.equal(body.devices.length, 1);
   assert.equal(Object.hasOwn(body.devices[0], 'tokenHash'), false);
+});
+
+
+test('state initialisation rejects arrays instead of keyed device and document maps', async (t) => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'brightdesk-services-invalid-state-'));
+  t.after(() => rm(dataDir, { recursive: true, force: true }));
+
+  const invalidStates = [
+    { name: 'device map', state: { schemaVersion: 1, devices: [], documents: {} } },
+    { name: 'document map', state: { schemaVersion: 1, devices: {}, documents: [] } }
+  ];
+
+  for (const invalid of invalidStates) {
+    await t.test(invalid.name, async () => {
+      const statePath = join(dataDir, invalid.name.replaceAll(' ', '-') + '.json');
+      await writeFile(statePath, JSON.stringify(invalid.state), 'utf8');
+      const store = new JsonStateStore(statePath);
+      await assert.rejects(
+        store.initialize(),
+        /unsupported or invalid format/
+      );
+    });
+  }
 });
