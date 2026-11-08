@@ -297,3 +297,27 @@ test('state initialisation rejects arrays instead of keyed device and document m
     });
   }
 });
+
+test('workspace and product isolation survives colon-containing identifiers', async (t) => {
+  const { baseUrl } = await withServer(t);
+  const { body: notesDevice } = await enroll(baseUrl, ['notes'], 'personal:pages');
+  const { body: pagesDevice } = await enroll(baseUrl, ['pages'], 'personal');
+
+  const write = await fetch(baseUrl + '/v1/sync/notes/x', {
+    method: 'PUT',
+    headers: {
+      authorization: 'Bearer ' + notesDevice.deviceToken,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      expectedRevision: 0,
+      ciphertext: Buffer.from('private-notes-payload').toString('base64')
+    })
+  });
+  assert.equal(write.status, 200);
+
+  const crossScopeRead = await fetch(baseUrl + '/v1/sync/pages/notes%3Ax', {
+    headers: { authorization: 'Bearer ' + pagesDevice.deviceToken }
+  });
+  assert.equal(crossScopeRead.status, 404);
+});
