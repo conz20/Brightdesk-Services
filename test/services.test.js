@@ -105,6 +105,23 @@ test('revoked device tokens stop working immediately', async (t) => {
   assert.equal(denied.status, 401);
 });
 
+test('revocation rejects inherited property names without mutating prototypes', async (t) => {
+  const { baseUrl } = await withServer(t);
+  const previousDescriptor = Object.getOwnPropertyDescriptor(Object.prototype, 'revokedAt');
+
+  try {
+    const response = await fetch(baseUrl + '/v1/devices/__proto__/revoke', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + ADMIN_SECRET }
+    });
+    assert.equal(response.status, 404);
+    assert.deepEqual(Object.getOwnPropertyDescriptor(Object.prototype, 'revokedAt'), previousDescriptor);
+  } finally {
+    if (previousDescriptor) Object.defineProperty(Object.prototype, 'revokedAt', previousDescriptor);
+    else delete Object.prototype.revokedAt;
+  }
+});
+
 test('sync rejects malformed ciphertext and unsupported product names', async (t) => {
   const { baseUrl } = await withServer(t);
   const { body: enrolled } = await enroll(baseUrl, ['pages']);
