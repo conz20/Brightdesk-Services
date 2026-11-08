@@ -106,6 +106,15 @@ function validateDocumentId(value) {
   return value;
 }
 
+function createSyncDocumentKey(workspaceId, productId, documentId) {
+  // Keep existing keys for ordinary identifiers, but encode a tuple whenever
+  // an identifier contains the separator so different scopes cannot collide.
+  if (workspaceId.includes(':') || documentId.includes(':')) {
+    return JSON.stringify([workspaceId, productId, documentId]);
+  }
+  return workspaceId + ':' + productId + ':' + documentId;
+}
+
 export function createServicesServer({ store, enrollmentSecret }) {
   if (!store || typeof store.initialize !== 'function') throw new TypeError('A Brightdesk Services state store is required.');
   if (typeof enrollmentSecret !== 'string' || Buffer.byteLength(enrollmentSecret) < 32) {
@@ -177,7 +186,7 @@ export function createServicesServer({ store, enrollmentSecret }) {
         const device = await store.findDeviceByToken(token);
         if (!device) throw new HttpError(401, 'A valid device token is required.');
         if (!device.products.includes(productId)) throw new HttpError(403, 'This device is not permitted to access that product.');
-        const documentKey = device.workspaceId + ':' + productId + ':' + documentId;
+        const documentKey = createSyncDocumentKey(device.workspaceId, productId, documentId);
 
         if (method === 'GET') {
           const document = await store.getSyncDocument(documentKey);
