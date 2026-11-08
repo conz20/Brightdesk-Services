@@ -7,7 +7,8 @@ const INITIAL_STATE = Object.freeze({ schemaVersion: 1, devices: {}, documents: 
 
 function validateState(value) {
   if (!value || value.schemaVersion !== 1 || typeof value.devices !== 'object' ||
-      value.devices === null || typeof value.documents !== 'object' || value.documents === null) {
+      value.devices === null || Array.isArray(value.devices) || typeof value.documents !== 'object' ||
+      value.documents === null || Array.isArray(value.documents)) {
     throw new Error('The Brightdesk Services state file has an unsupported or invalid format.');
   }
   return value;
