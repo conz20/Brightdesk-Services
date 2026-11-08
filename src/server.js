@@ -40,7 +40,8 @@ async function readJson(request) {
     chunks.push(chunk);
   }
   try {
-    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
+    const value = JSON.parse(decoded);
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new Error('A JSON object is required.');
     }
