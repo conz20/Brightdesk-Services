@@ -23,9 +23,14 @@ function sendJson(response, status, value) {
 
 async function readJson(request) {
   const contentType = request.headers['content-type'] ?? '';
-  if (!contentType.toLowerCase().startsWith('application/json')) {
+  const [mediaType, ...parameters] = contentType.split(';');
+  const charsetParameters = parameters.filter((parameter) => /^\\s*charset\\s*=/i.test(parameter));
+  const hasUnsupportedCharset = charsetParameters.length > 1 || charsetParameters.some(
+    (parameter) => !/^\\s*charset\\s*=\\s*(?:"utf-8"|utf-8)\\s*$/i.test(parameter)
+  );
+  if (mediaType.trim().toLowerCase() !== 'application/json' || hasUnsupportedCharset) {
     request.resume();
-    throw new HttpError(415, 'Content-Type must be application/json.');
+    throw new HttpError(415, 'Content-Type must be application/json encoded as UTF-8.');
   }
   const declaredLength = Number(request.headers['content-length'] ?? 0);
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
