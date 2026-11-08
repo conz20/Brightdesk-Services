@@ -12,7 +12,7 @@
 - The server stores opaque sync payloads and does not log tokens or payload contents.
 - Request and ciphertext sizes are bounded; sync document identifiers are validated.
 - The service binds to loopback by default. Non-loopback binding requires an explicit acknowledgement.
-- State files are written with restrictive file permissions where the operating system supports them.
+- On POSIX systems, the state directory is restricted to owner-only mode `0700`, and the state file is restricted to owner read/write mode `0600` on startup and when newly created. Windows does not provide these POSIX permission-bit semantics.
 
 ## Not yet implemented or verified
 
