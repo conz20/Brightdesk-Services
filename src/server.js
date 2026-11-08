@@ -144,7 +144,13 @@ export function createServicesServer({ store, enrollmentSecret }) {
           throw new HttpError(400, 'Device name must contain between 1 and 80 characters.');
         }
         const products = validateProducts(body.products);
-        const workspaceId = typeof body.workspaceId === 'string' ? body.workspaceId.trim() : 'default';
+        let workspaceId = 'default';
+        if (Object.hasOwn(body, 'workspaceId')) {
+          if (typeof body.workspaceId !== 'string') {
+            throw new HttpError(400, 'workspaceId must be a string when provided.');
+          }
+          workspaceId = body.workspaceId.trim();
+        }
         if (!/^[A-Za-z0-9._:-]{1,64}$/.test(workspaceId) || workspaceId === '.' || workspaceId === '..') {
           throw new HttpError(400, 'workspaceId must be 1 to 64 safe characters.');
         }
