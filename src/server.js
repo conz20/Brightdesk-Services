@@ -24,9 +24,9 @@ function sendJson(response, status, value) {
 async function readJson(request) {
   const contentType = request.headers['content-type'] ?? '';
   const [mediaType, ...parameters] = contentType.split(';');
-  const charsetParameters = parameters.filter((parameter) => /^\\s*charset\\s*=/i.test(parameter));
+  const charsetParameters = parameters.filter((parameter) => /^\s*charset\s*=/i.test(parameter));
   const hasUnsupportedCharset = charsetParameters.length > 1 || charsetParameters.some(
-    (parameter) => !/^\\s*charset\\s*=\\s*(?:"utf-8"|utf-8)\\s*$/i.test(parameter)
+    (parameter) => !/^\s*charset\s*=\s*(?:"utf-8"|utf-8)\s*$/i.test(parameter)
   );
   if (mediaType.trim().toLowerCase() !== 'application/json' || hasUnsupportedCharset) {
     request.resume();
