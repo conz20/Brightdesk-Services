@@ -1,4 +1,4 @@
-import { mkdir, open, readFile, rename, rm } from 'node:fs/promises';
+import { chmod, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import { dirname, basename, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { hashToken } from './credentials.js';
@@ -27,8 +27,11 @@ export class JsonStateStore {
   }
 
   async initialize() {
-    await mkdir(dirname(this.#filePath), { recursive: true, mode: 0o700 });
+    const directory = dirname(this.#filePath);
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    if (process.platform !== 'win32') await chmod(directory, 0o700);
     try {
+      if (process.platform !== 'win32') await chmod(this.#filePath, 0o600);
       const contents = await readFile(this.#filePath, 'utf8');
       this.#state = validateState(JSON.parse(contents));
     } catch (error) {
