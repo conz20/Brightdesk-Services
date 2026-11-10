@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { isLoopbackHost } from '../src/constants.js';
 
-const root = new URL('../', import.meta.url);
-
 test('Services only permits IPv4 and IPv6 loopback bind addresses', () => {
   assert.equal(isLoopbackHost('127.0.0.1'), true);
   assert.equal(isLoopbackHost('::1'), true);
@@ -25,7 +23,7 @@ test('Services is explicitly an owner-operated experiment, not a customer featur
   assert.match(readme, /owner-operated/i);
   assert.match(readme, /not approved for customer use/i);
   assert.match(readme, /must not be connected to the Suite or product clients/i);
-  assert.match(readme, /not provide customer.*sync|no customer.*sync/i);
+  assert.match(readme, /must not be presented as customer synchronisation/i);
 });
 
 test('Services CI stays on the private runner with read-only repository access', async () => {
@@ -33,4 +31,13 @@ test('Services CI stays on the private runner with read-only repository access',
   assert.match(workflow, /runs-on:\s*\[self-hosted,\s*macOS,\s*ARM64\]/);
   assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
   assert.doesNotMatch(workflow, /ubuntu-latest|windows-latest|macos-latest|workflow_dispatch/);
+});
+
+
+test('architecture and security guidance do not approve remote deployment or customer sync', async () => {
+  const architecture = await readFile(new URL('../docs/ARCHITECTURE.md', import.meta.url), 'utf8');
+  const security = await readFile(new URL('../docs/SECURITY.md', import.meta.url), 'utf8');
+  assert.match(architecture, /Remote deployment is not supported/i);
+  assert.match(security, /Remote\/LAN deployment is intentionally unsupported/i);
+  assert.doesNotMatch(security, /remote deployments must use a trusted TLS reverse proxy/i);
 });
