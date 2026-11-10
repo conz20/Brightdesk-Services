@@ -42,7 +42,7 @@ Workspace assignment is an administrator-controlled label for separating device 
 
 ## Data and encryption boundary
 
-The server stores payloads as opaque base64 strings and never attempts to decrypt them. It does not currently implement client-side encryption, key exchange, device-key recovery or end-to-end key management. Those responsibilities must be designed and implemented in the product clients before the service can claim end-to-end encryption. Remote deployment is not supported; the startup entry point rejects non-loopback bind addresses.
+The server stores synthetic test payloads as opaque base64 strings and never attempts to decrypt them. It does not implement client-side encryption, key exchange, device-key recovery or end-to-end key management. These endpoints are not approved for product clients or customer documents. Remote deployment is not supported; the startup entry point rejects non-loopback bind addresses.
 
 ## Decisions and future stages
 
@@ -50,7 +50,7 @@ The server stores payloads as opaque base64 strings and never attempts to decryp
 2. **Start with a small dependency-free API.** Use the Node.js runtime already targeted by the Brightdesk desktop ecosystem; keep runtime dependencies at zero for the first foundation.
 3. **Use versioned HTTP contracts.** Current endpoints live under /v1; incompatible changes require a new version or an explicit migration plan.
 4. **Keep the initial store replaceable.** Add a storage interface and migrate to SQLite/PostgreSQL only after the data model, migrations, backup/restore and operational requirements are agreed and tested.
-5. **Add capabilities in gated stages.** Device enrolment and workspace administration; audited client encryption/key recovery; persistent database migrations; backup and restore; durable background jobs; storage adapters; monitoring and product integration. Do not add user accounts, customer identity or sign-in.
+5. **Keep the scope internal and local.** Further work, if approved, is limited to safer local operator diagnostics, test-state handling and maintenance. Customer sync, document storage, product-client integration, remote deployment and customer identity are not approved.
 
 ## Non-goals of this first increment
 
