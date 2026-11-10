@@ -4,22 +4,22 @@
 
 ## Goals
 
-- Provide optional device and sync services for the ten Brightdesk products.
-- Preserve offline-first product operation and user control over hosting and data.
+- Provide a small owner-operated local API experiment for device enrolment, revocation and synthetic payload revision tests.
+- Preserve the rule that customer product functionality and data remain local and are never sent to this service.
 - Use versioned, documented contracts with product-specific permissions.
 - Keep AI, product logic, native engine code and release tooling in their existing owners.
 - Avoid paid hosted dependencies and third-party runtime packages in the initial service foundation.
 
 ## Permanent free and no-account requirement
 
-Brightdesk is free forever. Do not add subscriptions, paid tiers, premium features or account-based restrictions. There are no user accounts, customer passwords or customer profiles in Brightdesk Suite or any of the ten product areas. Do not add sign-up, sign-in, email registration, cloud identity or account recovery. Customers must never have to log in, create an account, enter a password or pay to use Brightdesk. Optional synchronisation may use device pairing and device-scoped credentials; these represent devices only and must not become person/customer accounts. The administrator enrolment secret is for the self-hosted service operator only, not an end-user login. Every product must remain fully usable locally without Services, accounts, or an internet connection.
+Brightdesk is free forever. Do not add subscriptions, paid tiers, premium features or account-based restrictions. There are no user accounts, customer passwords or customer profiles in Brightdesk Suite or any of the ten product areas. Do not add sign-up, sign-in, email registration, cloud identity or account recovery. Customers must never have to log in, create an account, enter a password or pay to use Brightdesk. Owner-operated local tests may use device pairing and device-scoped credentials; these represent test devices only and must not become person/customer accounts or enable customer synchronisation. The administrator enrolment secret is for the self-hosted service operator only, not an end-user login. Every product must remain fully usable locally without Services, accounts, or an internet connection.
 
 ## Current building blocks
 
 ~~~text
-Brightdesk product clients
+Owner-operated local test client
         |
-        | HTTPS via trusted reverse proxy in remote deployments
+        | loopback HTTP only (127.0.0.1 / ::1)
         v
 Brightdesk Services HTTP API
   |-- administrator enrolment and device revocation
@@ -36,17 +36,17 @@ The API uses Node.js built-in HTTP and crypto modules. The current state store w
 
 ## Workspace and product isolation
 
-Each enrolled device has a workspace identifier and an explicit set of product identifiers. Sync keys are partitioned by workspace, product and document identifier. A device may only read and write products included in its device token scope. Devices enrolled into the same workspace and product scope can synchronise the same document identifiers.
+Each enrolled device has a workspace identifier and an explicit set of product identifiers. Sync keys are partitioned by workspace, product and document identifier. A device may only read and write products included in its device token scope. Devices enrolled into the same workspace and product scope can exercise the same synthetic test-payload identifiers. This behavior is not approved for customer documents or production product clients.
 
 Workspace assignment is an administrator-controlled label for separating device data. It is not a user account, person identity, organisation identity, or sign-in system. Do not evolve it into an account model. The default workspace is "default"; administrators should assign distinct workspace IDs where isolation is required.
 
 ## Data and encryption boundary
 
-The server stores payloads as opaque base64 strings and never attempts to decrypt them. It does not currently implement client-side encryption, key exchange, device-key recovery or end-to-end key management. Those responsibilities must be designed and implemented in the product clients before the service can claim end-to-end encryption. TLS is required in remote deployments through a trusted reverse proxy.
+The server stores payloads as opaque base64 strings and never attempts to decrypt them. It does not currently implement client-side encryption, key exchange, device-key recovery or end-to-end key management. Those responsibilities must be designed and implemented in the product clients before the service can claim end-to-end encryption. Remote deployment is not supported; the startup entry point rejects non-loopback bind addresses.
 
 ## Decisions and future stages
 
-1. **Keep services optional.** Products remain functional offline if no service is configured or reachable.
+1. **Keep services disconnected from products.** Customer products remain fully functional offline and must not configure or call this experimental service.
 2. **Start with a small dependency-free API.** Use the Node.js runtime already targeted by the Brightdesk desktop ecosystem; keep runtime dependencies at zero for the first foundation.
 3. **Use versioned HTTP contracts.** Current endpoints live under /v1; incompatible changes require a new version or an explicit migration plan.
 4. **Keep the initial store replaceable.** Add a storage interface and migrate to SQLite/PostgreSQL only after the data model, migrations, backup/restore and operational requirements are agreed and tested.
@@ -54,11 +54,11 @@ The server stores payloads as opaque base64 strings and never attempts to decryp
 
 ## Non-goals of this first increment
 
-- A hosted Brightdesk cloud or mandatory account service.
+- A hosted Brightdesk cloud, customer document store or customer sync service.
 - Billing, subscriptions or metered provider access.
 - AI models, prompts, model routing or agent orchestration.
 - Owning product documents or implementing their business rules.
-- Public internet exposure without a TLS-terminating deployment boundary.
+- LAN or public network exposure, remote reverse proxies or customer-client integration.
 - Production readiness, multi-instance operation or high availability.
 
 

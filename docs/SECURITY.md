@@ -8,10 +8,10 @@
 - Credential string comparisons use constant-time digest comparison.
 - Device tokens are scoped to explicit Brightdesk product IDs and a workspace.
 - Revoked tokens are rejected on the next request.
-- Sync writes use expected revisions to prevent silent last-writer-wins overwrites.
+- Local synthetic test-payload writes use expected revisions to exercise conflict behavior; this is not customer document synchronization.
 - The server stores opaque sync payloads and does not log tokens or payload contents.
 - Request and ciphertext sizes are bounded; sync document identifiers are validated.
-- The service binds to loopback by default. Non-loopback binding requires an explicit acknowledgement.
+- The service binds only to loopback; non-loopback, LAN and public binding are rejected.
 - On POSIX systems, the state directory is restricted to owner-only mode `0700`, and the state file is restricted to owner read/write mode `0600` on startup and when newly created. Windows does not provide these POSIX permission-bit semantics.
 
 ## Not yet implemented or verified
@@ -26,10 +26,10 @@
 
 ## Deployment rules
 
-- Keep the service bound to 127.0.0.1 unless a reviewed deployment requires otherwise.
-- Never expose the HTTP listener directly to the public internet. Use a trusted TLS reverse proxy and network controls.
+- Keep the service bound to 127.0.0.1 or ::1 only. Startup rejects non-loopback, LAN and public bind addresses.
+- Do not expose this experimental HTTP listener through a reverse proxy or customer network.
 - Keep the administrator secret in the deployment secret store or environment; never commit it.
-- Protect and back up the data directory. The current JSON state store is not encrypted at rest by this code.
+- Protect the local test data directory. Store synthetic test payloads only; the current JSON state store is not encrypted at rest.
 - Use separate workspace identifiers for separate data groups. Workspace identifiers are data-separation labels only; they do not identify a person or create an account/tenant model.
 - Treat this implementation as an early development foundation, not a production security certification.
 

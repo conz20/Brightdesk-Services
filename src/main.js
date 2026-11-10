@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { isLoopbackHost } from './constants.js';
 import { JsonStateStore } from './store.js';
 import { createServicesServer } from './server.js';
 
@@ -11,8 +12,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('BRIGHTDESK_SERVICES_PORT must be a valid TCP port.');
 }
 
-if (host !== '127.0.0.1' && host !== '::1' && process.env.BRIGHTDESK_SERVICES_REMOTE_DEPLOYMENT !== 'acknowledged') {
-  throw new Error('Remote binding requires BRIGHTDESK_SERVICES_REMOTE_DEPLOYMENT=acknowledged and a trusted TLS reverse proxy.');
+if (!isLoopbackHost(host)) {
+  throw new Error('Brightdesk Services is a loopback-only owner-operated experiment; remote binding is not supported.');
 }
 
 const store = new JsonStateStore(resolve(dataDirectory, 'state.json'));

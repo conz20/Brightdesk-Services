@@ -11,3 +11,7 @@ export const PRODUCT_IDS = Object.freeze([
 export function isProductId(value) {
   return PRODUCT_IDS.includes(value);
 }
+
+export function isLoopbackHost(host) {
+  return host === '127.0.0.1' || host === '::1';
+}

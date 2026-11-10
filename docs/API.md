@@ -1,5 +1,7 @@
 # Brightdesk Services API v1
 
+**Local test API only:** this API is restricted to loopback-only owner-operated experiments. It is not approved for customer use, must not be integrated into customer clients, and must never receive real customer documents or data. The opaque payload endpoints are test fixtures for device-scoping and revision behavior, not a customer sync feature.
+
 **Permanent customer boundary:** Brightdesk is free forever and has no subscriptions or paid tiers. This API has no user registration, customer login, passwords, profiles, account recovery, billing or customer identity endpoints. Device tokens identify enrolled devices only. The administrator secret is an operator credential for managing the optional service, not a Brightdesk user login. JSON request bodies must use the application/json media type and UTF-8 encoding; an explicit charset parameter is accepted only when it declares UTF-8. Malformed UTF-8, lookalike media types and unsupported charsets are rejected. The service sets Cache-Control: no-store and X-Content-Type-Options: nosniff. Request bodies are limited to 1 MiB, including streamed or chunked requests without a Content-Length header; sync ciphertext is limited to 768 KiB decoded.
 
 ## Health
@@ -42,7 +44,10 @@ Device endpoints require Authorization: Bearer <deviceToken>.
 
 GET /v1/devices/me returns the authenticated device metadata and granted product scopes.
 
-## Sync
+## Local test-only opaque payloads
+
+These endpoints are retained only to exercise product-scope checks and optimistic revision behavior with synthetic data on the same machine. They are not a customer file-sync feature. Do not send customer documents or real customer data to them.
+
 
 GET /v1/sync/{productId}/{documentId} reads the current opaque payload. A missing document returns 404.
 

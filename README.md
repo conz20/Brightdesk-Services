@@ -1,12 +1,12 @@
 # Brightdesk Services
 
-Optional, self-hosted services for Brightdesk. The service layer is designed to add secure device management, workspace-scoped synchronisation, user-controlled storage and background processing without making a hosted cloud, subscription or permanent internet connection mandatory.
+Experimental owner-operated local service utilities for Brightdesk engineering. This repository is not a customer product, hosted Brightdesk cloud, customer storage service or required dependency for the Suite or any product. It is limited to loopback-only experiments for device enrolment, revocation and synthetic opaque-payload revision tests.
 
-**Status: early foundation — not production-ready.** The current implementation provides a health endpoint, administrator-controlled device enrolment and revocation, product-scoped device tokens, workspace isolation, and revision-checked storage for opaque sync payloads. Product integration, client-side encryption and key recovery, a production database, backups, deployment hardening and operational monitoring remain future work. **Brightdesk will not have user accounts or sign-in.**
+**Status: early engineering experiment — not production-ready or approved for customer use.** The current implementation provides a local health endpoint, administrator-controlled device enrolment and revocation, product-scoped device tokens, workspace isolation and revision-checked storage for synthetic opaque test payloads. It must not store customer documents, connect to customer clients or be presented as customer synchronisation. **Brightdesk will not have user accounts or sign-in.**
 
 ## No-account design
 
-Brightdesk Suite and all ten products will not require or offer user accounts, sign-in, email/password registration, cloud identities or account-based subscriptions. Services uses device-level pairing/credentials only when optional device synchronisation is enabled. Those device credentials identify a device, not a person or customer account. Local use must never require a Services connection, account, or internet access. The administrator enrolment secret is an owner-operated service configuration secret, not a user login.
+Brightdesk Suite and all ten products will not require or offer user accounts, sign-in, email/password registration, cloud identities or account-based subscriptions. Services uses device-level pairing/credentials only in local owner-operated tests. Those device credentials identify a test device, not a person or customer account, and do not enable customer synchronisation. Local use must never require a Services connection, account, or internet access. The administrator enrolment secret is an owner-operated service configuration secret, not a user login.
 
 ## Brightdesk boundaries
 
@@ -43,7 +43,7 @@ The API recognises exactly these product identifiers: pages, sheets, decks, note
 
 The service binds to 127.0.0.1:12345 by default and stores its state in ./data/state.json. The data directory is created with restrictive permissions where supported. Do not commit secrets or the data directory.
 
-To change the bind address, port or data directory, use BRIGHTDESK_SERVICES_HOST, BRIGHTDESK_SERVICES_PORT or BRIGHTDESK_SERVICES_DATA_DIR. Binding to a non-loopback interface requires the explicit setting BRIGHTDESK_SERVICES_REMOTE_DEPLOYMENT=acknowledged; place a trusted TLS reverse proxy in front of the service and protect the host and data directory. The service itself currently speaks HTTP, not HTTPS.
+To change the port or data directory, use BRIGHTDESK_SERVICES_PORT or BRIGHTDESK_SERVICES_DATA_DIR. The host is restricted to 127.0.0.1 or ::1; LAN, remote and public binding are rejected. No remote reverse-proxy deployment is supported. The service speaks HTTP and is intended only for local owner-operated testing.
 
 ## Tests
 
@@ -58,7 +58,7 @@ The tests use Node's built-in test runner and temporary state directories. There
 
 See docs/API.md, docs/ARCHITECTURE.md and docs/SECURITY.md.
 
-The sync API accepts base64-encoded opaque payloads. It does **not** encrypt data or manage client keys. A client must encrypt and authenticate data before sending it; until client-side encryption, key lifecycle and recovery are implemented and reviewed, this must not be described as verified end-to-end encrypted sync. The current JSON state store is a single-process foundation, not a production multi-instance database.
+The experimental payload API accepts base64-encoded opaque test values. It does **not** encrypt data or manage client keys. Use synthetic test values only; never send customer documents or real customer data. This is not customer sync or a verified end-to-end encrypted service. The current JSON state store is a single-process foundation, not a production database.
 
 ## Reference and originality
 
