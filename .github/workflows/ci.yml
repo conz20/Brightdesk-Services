@@ -16,7 +16,7 @@ concurrency:
 jobs:
   test:
     # Use the existing no-cost private Mac runner; do not start hosted runners.
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
     timeout-minutes: 15
     steps:
       - name: Check out Brightdesk Services
