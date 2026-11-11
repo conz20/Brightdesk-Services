@@ -2,7 +2,7 @@
 
 Experimental owner-operated local service utilities for Brightdesk engineering. This repository is not a customer product, hosted Brightdesk cloud, customer storage service or required dependency for the Suite or any product. It is limited to loopback-only experiments for device enrolment, revocation and synthetic opaque-payload revision tests.
 
-**Status: early engineering experiment — not production-ready or approved for customer use.** The current implementation provides a local health endpoint, administrator-controlled device enrolment and revocation, product-scoped device tokens, workspace isolation and revision-checked storage for synthetic opaque test payloads. It must not store customer documents, connect to customer clients or be presented as customer synchronisation. **Brightdesk will not have user accounts or sign-in.**
+**Status: early engineering experiment — not production-ready or approved for customer use.** The current implementation provides a local health endpoint, administrator-controlled device enrolment and revocation, product-scoped device tokens, workspace isolation and revision-checked storage for synthetic opaque test payloads. It must not store customer documents or connect to customer clients. Services must not be presented as customer synchronisation. **Brightdesk will not have user accounts or sign-in.**
 
 ## No-account design
 
