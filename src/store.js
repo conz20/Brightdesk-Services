@@ -1,4 +1,5 @@
-import { chmod, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
+import { chmod, lstat, mkdir, open, rename, rm } from 'node:fs/promises';
 import { dirname, basename, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { hashToken } from './credentials.js';
@@ -29,15 +30,38 @@ export class JsonStateStore {
   async initialize() {
     const directory = dirname(this.#filePath);
     await mkdir(directory, { recursive: true, mode: 0o700 });
+
+    const directoryInfo = await lstat(directory);
+    if (directoryInfo.isSymbolicLink() || !directoryInfo.isDirectory()) {
+      throw new Error('The Brightdesk Services state directory must be a real directory, not a symbolic link.');
+    }
     if (process.platform !== 'win32') await chmod(directory, 0o700);
+
+    let stateHandle;
     try {
-      if (process.platform !== 'win32') await chmod(this.#filePath, 0o600);
-      const contents = await readFile(this.#filePath, 'utf8');
+      const fileInfo = await lstat(this.#filePath);
+      if (fileInfo.isSymbolicLink() || !fileInfo.isFile()) {
+        throw new Error('The Brightdesk Services state file must be a regular file, not a symbolic link.');
+      }
+
+      const flags = process.platform !== 'win32' && typeof fsConstants.O_NOFOLLOW === 'number'
+        ? fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW
+        : 'r';
+      stateHandle = await open(this.#filePath, flags);
+      const openedFileInfo = await stateHandle.stat();
+      if (!openedFileInfo.isFile()) {
+        throw new Error('The Brightdesk Services state file must be a regular file.');
+      }
+      if (process.platform !== 'win32') await stateHandle.chmod(0o600);
+
+      const contents = await stateHandle.readFile('utf8');
       this.#state = validateState(JSON.parse(contents));
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
       this.#state = structuredClone(INITIAL_STATE);
       await this.#persist(this.#state);
+    } finally {
+      if (stateHandle) await stateHandle.close();
     }
   }
 
