@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmod, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JsonStateStore } from '../src/store.js';
@@ -28,4 +28,43 @@ test('tightens existing Services state directory and state file permissions on P
 
   assert.equal(directoryMode, 0o700, 'state directory must not be accessible to other users');
   assert.equal(fileMode, 0o600, 'state file must not be readable by other users');
+});
+
+test('rejects a symbolic-link state file without changing its target permissions', {
+  skip: process.platform === 'win32'
+}, async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'brightdesk-services-state-link-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const dataDirectory = join(root, 'data');
+  await mkdir(dataDirectory);
+  const target = join(root, 'external-state.json');
+  await writeFile(target, JSON.stringify({
+    schemaVersion: 1,
+    devices: {},
+    documents: {}
+  }), 'utf8');
+  await chmod(target, 0o644);
+  await symlink(target, join(dataDirectory, 'state.json'), 'file');
+
+  const store = new JsonStateStore(join(dataDirectory, 'state.json'));
+  await assert.rejects(store.initialize(), /symbolic link/i);
+
+  const targetMode = (await stat(target)).mode & 0o777;
+  assert.equal(targetMode, 0o644, 'linked target permissions must remain unchanged');
+});
+
+test('rejects a symbolic-link state directory', {
+  skip: process.platform === 'win32'
+}, async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'brightdesk-services-directory-link-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const realDirectory = join(root, 'real-data');
+  await mkdir(realDirectory);
+  const dataDirectoryLink = join(root, 'data-link');
+  await symlink(realDirectory, dataDirectoryLink, 'dir');
+
+  const store = new JsonStateStore(join(dataDirectoryLink, 'state.json'));
+  await assert.rejects(store.initialize(), /symbolic link/i);
 });
