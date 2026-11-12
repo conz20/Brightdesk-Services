@@ -68,3 +68,15 @@ The public storytold/artcraft-services repository was reviewed as an architectur
 ## Customer network boundary — not a customer feature
 
 Brightdesk customer software is free forever and has no subscriptions, paid tiers, billing, accounts, sign-in, passwords or profiles. Customer products must remain usable offline. Their only permitted internet activity is checking, downloading and installing official Suite and individual-product updates. This Services repository's device-enrolment and synchronisation API is an experimental, owner-operated development foundation only; it is not approved for customer use, must not be connected to the Suite or product clients, and must not be presented as cloud sync or a customer feature. Do not add customer-facing network dependencies. GitHub access is for owner/developer maintenance only.
+
+## Brightdesk customer platform scope
+
+Brightdesk customer products are desktop-only for Windows, macOS and Linux. This repository does not create Android, iPhone, iPad or other mobile editions. This does not certify Services for native customer-platform deployment: Services remains a loopback-only owner-operated engineering experiment, not a customer dependency.
+
+## Contribution and completion standard
+
+Work is developed on a feature branch and reviewed through a pull request. Do not merge unverified changes or bypass required checks. Keep tests, documentation and implementation aligned. Mark work complete only when the relevant current commit has passed its required verification.
+
+## Brightdesk portfolio
+
+The customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Brightdesk-AI and shared engineering repositories are not additional customer products.
