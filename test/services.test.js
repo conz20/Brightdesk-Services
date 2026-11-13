@@ -421,3 +421,77 @@ test('state initialisation rejects malformed nested device and document records'
     });
   }
 });
+
+
+test('state initialisation rejects sync documents outside their writer product and workspace scope', async (t) => {
+  const deviceId = 'dev_333333333333333333333333';
+  const timestamp = '2026-11-13T06:00:00.000Z';
+  const device = {
+    id: deviceId,
+    name: 'Scoped test device',
+    products: ['pages'],
+    workspaceId: 'default',
+    tokenHash: 'b'.repeat(64),
+    createdAt: timestamp,
+    revokedAt: null
+  };
+  const document = {
+    revision: 1,
+    ciphertext: Buffer.from('synthetic opaque payload').toString('base64'),
+    updatedAt: timestamp,
+    writerDeviceId: deviceId
+  };
+  const invalidCases = [
+    { name: 'workspace mismatch', documentKey: 'other-workspace:pages:test-document' },
+    { name: 'product mismatch', documentKey: 'default:sheets:test-document' },
+    { name: 'malformed scope key', documentKey: 'not-a-sync-scope' }
+  ];
+  const directory = await mkdtemp(join(tmpdir(), 'brightdesk-services-document-scope-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+
+  for (const scenario of invalidCases) {
+    await t.test(scenario.name, async () => {
+      const statePath = join(directory, scenario.name.replaceAll(' ', '-') + '.json');
+      await writeFile(statePath, JSON.stringify({
+        schemaVersion: 1,
+        devices: { [deviceId]: device },
+        documents: { [scenario.documentKey]: document }
+      }), 'utf8');
+      const store = new JsonStateStore(statePath);
+      await assert.rejects(store.initialize(), /scope|invalid document record/i);
+    });
+  }
+});
+
+test('state initialisation accepts canonical tuple keys for colon-containing scope identifiers', async (t) => {
+  const deviceId = 'dev_444444444444444444444444';
+  const timestamp = '2026-11-13T06:00:00.000Z';
+  const device = {
+    id: deviceId,
+    name: 'Tuple-scope test device',
+    products: ['pages'],
+    workspaceId: 'family:notes',
+    tokenHash: 'c'.repeat(64),
+    createdAt: timestamp,
+    revokedAt: null
+  };
+  const document = {
+    revision: 1,
+    ciphertext: Buffer.from('synthetic opaque payload').toString('base64'),
+    updatedAt: timestamp,
+    writerDeviceId: deviceId
+  };
+  const documentKey = JSON.stringify(['family:notes', 'pages', 'document:one']);
+  const directory = await mkdtemp(join(tmpdir(), 'brightdesk-services-document-tuple-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const statePath = join(directory, 'state.json');
+  await writeFile(statePath, JSON.stringify({
+    schemaVersion: 1,
+    devices: { [deviceId]: device },
+    documents: { [documentKey]: document }
+  }), 'utf8');
+
+  const store = new JsonStateStore(statePath);
+  await store.initialize();
+  assert.deepEqual(await store.getSyncDocument(documentKey), document);
+});
