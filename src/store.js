@@ -141,14 +141,19 @@ function validateState(value) {
 
 export class JsonStateStore {
   #filePath;
+  #openFile;
   #state = structuredClone(INITIAL_STATE);
   #queue = Promise.resolve();
 
-  constructor(filePath) {
+  constructor(filePath, { openFile = open } = {}) {
     if (typeof filePath !== 'string' || filePath.length === 0) {
       throw new TypeError('A state file path is required.');
     }
+    if (typeof openFile !== 'function') {
+      throw new TypeError('openFile must be a file-opening function.');
+    }
     this.#filePath = filePath;
+    this.#openFile = openFile;
   }
 
   async initialize() {
@@ -171,10 +176,19 @@ export class JsonStateStore {
       const flags = process.platform !== 'win32' && typeof fsConstants.O_NOFOLLOW === 'number'
         ? fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW
         : 'r';
-      stateHandle = await open(this.#filePath, flags);
+      stateHandle = await this.#openFile(this.#filePath, flags);
       const openedFileInfo = await stateHandle.stat();
-      if (!openedFileInfo.isFile()) {
-        throw new Error('The Brightdesk Services state file must be a regular file.');
+      const currentFileInfo = await lstat(this.#filePath);
+      if (!openedFileInfo.isFile()
+          || openedFileInfo.dev !== fileInfo.dev
+          || openedFileInfo.ino !== fileInfo.ino
+          || openedFileInfo.size !== fileInfo.size
+          || currentFileInfo.isSymbolicLink()
+          || !currentFileInfo.isFile()
+          || currentFileInfo.dev !== openedFileInfo.dev
+          || currentFileInfo.ino !== openedFileInfo.ino
+          || currentFileInfo.size !== openedFileInfo.size) {
+        throw new Error('The Brightdesk Services state file changed during verification.');
       }
       if (process.platform !== 'win32') await stateHandle.chmod(0o600);
 
