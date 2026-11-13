@@ -60,7 +60,7 @@ function validateDeviceRecord(mapKey, device) {
 
 function validateDocumentRecord(mapKey, document, devices) {
   if (typeof mapKey !== 'string' || mapKey.length === 0 || mapKey.length > 256 ||
-      /[\\u0000-\\u001f]/.test(mapKey) ||
+      /[\x00-\x1f]/.test(mapKey) ||
       !isRecord(document) || !hasExactKeys(document, DOCUMENT_KEYS)) {
     throw new Error('The Brightdesk Services state file contains an invalid document record.');
   }
@@ -151,7 +151,7 @@ export class JsonStateStore {
     let handle;
     try {
       handle = await open(temporaryPath, 'wx', 0o600);
-      await handle.writeFile(JSON.stringify(state, null, 2) + '\\n', 'utf8');
+      await handle.writeFile(JSON.stringify(state, null, 2) + '\n', 'utf8');
       await handle.sync();
       await handle.close();
       handle = undefined;
