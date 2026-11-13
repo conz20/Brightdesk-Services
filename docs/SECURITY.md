@@ -13,6 +13,7 @@
 - Request and ciphertext sizes are bounded; sync document identifiers are validated.
 - The service binds only to loopback; non-loopback, LAN and public binding are rejected.
 - On POSIX systems, the state directory is restricted to owner-only mode `0700`, and the state file is restricted to owner read/write mode `0600` on startup and when newly created. Windows does not provide these POSIX permission-bit semantics.
+- On startup, the state store validates the exact version-1 structure and every nested device/document record. It rejects mismatched device map IDs, unsupported product scopes, invalid token hashes/timestamps, malformed or oversized base64 payloads, and documents that reference unknown writer devices before serving requests.
 
 ## Not yet implemented or verified
 
