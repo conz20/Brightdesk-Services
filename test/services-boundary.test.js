@@ -28,7 +28,7 @@ test('Services is explicitly an owner-operated experiment, not a customer featur
 
 test('Services CI executes self-hosted jobs only for the repository owner', async () => {
   const workflow = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /if:\\s*github\\.actor\\s*==\\s*github\\.repository_owner/);
+  assert.match(workflow, /if:\s*github\.actor\s*==\s*github\.repository_owner/);
   assert.doesNotMatch(workflow, /connormolloy12/);
 });
 
