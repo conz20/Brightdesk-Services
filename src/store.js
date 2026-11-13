@@ -34,6 +34,43 @@ function isSafeWorkspaceId(value) {
     value !== '.' && value !== '..';
 }
 
+function parseSyncDocumentScopeKey(mapKey) {
+  let workspaceId;
+  let productId;
+  let documentId;
+
+  if (mapKey.startsWith('[')) {
+    let tuple;
+    try {
+      tuple = JSON.parse(mapKey);
+    } catch {
+      return null;
+    }
+    if (!Array.isArray(tuple) || tuple.length !== 3 ||
+        tuple.some(value => typeof value !== 'string') ||
+        JSON.stringify(tuple) !== mapKey) {
+      return null;
+    }
+    [workspaceId, productId, documentId] = tuple;
+  } else {
+    const parts = mapKey.split(':');
+    if (parts.length !== 3) return null;
+    [workspaceId, productId, documentId] = parts;
+  }
+
+  if (!isSafeWorkspaceId(workspaceId) || !PRODUCT_SET.has(productId) ||
+      typeof documentId !== 'string' ||
+      !/^[A-Za-z0-9._:-]{1,128}$/.test(documentId) ||
+      documentId === '.' || documentId === '..') {
+    return null;
+  }
+
+  const expectedKey = workspaceId.includes(':') || documentId.includes(':')
+    ? JSON.stringify([workspaceId, productId, documentId])
+    : workspaceId + ':' + productId + ':' + documentId;
+  return expectedKey === mapKey ? { workspaceId, productId } : null;
+}
+
 function validateDeviceRecord(mapKey, device) {
   if (!isRecord(device) || !hasExactKeys(device, DEVICE_KEYS)) {
     throw new Error('The Brightdesk Services state file contains an invalid device record.');
@@ -76,8 +113,14 @@ function validateDocumentRecord(mapKey, document, devices) {
       decoded.toString('base64') !== document.ciphertext) {
     throw new Error('The Brightdesk Services state file contains an invalid document record.');
   }
-  if (!Object.hasOwn(devices, document.writerDeviceId)) {
+  const writerDevice = devices[document.writerDeviceId];
+  if (!writerDevice) {
     throw new Error('The Brightdesk Services document record references an unknown writer device.');
+  }
+  const scope = parseSyncDocumentScopeKey(mapKey);
+  if (!scope || writerDevice.workspaceId !== scope.workspaceId ||
+      !writerDevice.products.includes(scope.productId)) {
+    throw new Error('The Brightdesk Services document record is outside its writer device scope.');
   }
 }
 
