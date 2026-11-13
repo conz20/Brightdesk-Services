@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmod, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, open, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JsonStateStore } from '../src/store.js';
@@ -67,4 +67,32 @@ test('rejects a symbolic-link state directory', {
 
   const store = new JsonStateStore(join(dataDirectoryLink, 'state.json'));
   await assert.rejects(store.initialize(), /symbolic link/i);
+});
+
+
+test('rejects a state file replaced by a different regular file between inspection and open', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'brightdesk-services-state-replacement-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+
+  const statePath = join(directory, 'state.json');
+  const displacedPath = join(directory, 'state-before-replacement.json');
+  const replacementPath = join(directory, 'replacement.json');
+  const validState = JSON.stringify({ schemaVersion: 1, devices: {}, documents: {} });
+  await writeFile(statePath, validState, 'utf8');
+  await writeFile(replacementPath, validState, 'utf8');
+
+  let replaced = false;
+  const store = new JsonStateStore(statePath, {
+    openFile: async (filePath, flags) => {
+      if (filePath === statePath && !replaced) {
+        await rename(statePath, displacedPath);
+        await rename(replacementPath, statePath);
+        replaced = true;
+      }
+      return open(filePath, flags);
+    }
+  });
+
+  await assert.rejects(store.initialize(), /state file changed during verification/i);
+  assert.equal(replaced, true);
 });
