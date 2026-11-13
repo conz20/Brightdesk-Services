@@ -26,6 +26,12 @@ test('Services is explicitly an owner-operated experiment, not a customer featur
   assert.match(readme, /must not be presented as customer synchronisation/i);
 });
 
+test('Services CI executes self-hosted jobs only for the repository owner', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /if:\\s*github\\.actor\\s*==\\s*github\\.repository_owner/);
+  assert.doesNotMatch(workflow, /connormolloy12/);
+});
+
 test('Services CI stays on the private runner with read-only repository access', async () => {
   const workflow = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /runs-on:\s*\[self-hosted,\s*macOS,\s*ARM64\]/);
