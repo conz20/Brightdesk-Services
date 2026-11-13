@@ -52,13 +52,13 @@ npm run check
 npm test
 ~~~
 
-The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies.
+The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. Exact-head run [43389167571](https://github.com/conz20/Brightdesk-Services/actions/runs/43389167571) passed on Node.js 24.22.2: **42 tests passed, 0 failed, 0 skipped**.
 
 ## API and security notes
 
 See docs/API.md, docs/ARCHITECTURE.md and docs/SECURITY.md.
 
-The experimental payload API accepts base64-encoded opaque test values. It does **not** encrypt data or manage client keys. Use synthetic test values only; never send customer documents or real customer data. This is not customer sync or a verified end-to-end encrypted service. The current JSON state store is a single-process foundation, not a production database.
+The experimental payload API accepts base64-encoded opaque test values. It does **not** encrypt data or manage client keys. Use synthetic test values only; never send customer documents or real customer data. This is not customer sync or a verified end-to-end encrypted service. The current JSON state store is a single-process foundation, not a production database. When opening an existing state file, it checks the file identity again after open and rejects a replaced path before reading the state.
 
 ## Reference and originality
 
