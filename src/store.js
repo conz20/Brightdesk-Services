@@ -3,14 +3,95 @@ import { chmod, lstat, mkdir, open, rename, rm } from 'node:fs/promises';
 import { dirname, basename, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { hashToken } from './credentials.js';
+import { MAX_CIPHERTEXT_BYTES, PRODUCT_IDS } from './constants.js';
 
 const INITIAL_STATE = Object.freeze({ schemaVersion: 1, devices: {}, documents: {} });
+const DEVICE_ID_PATTERN = /^dev_[a-f0-9]{24}$/;
+const TOKEN_HASH_PATTERN = /^[a-f0-9]{64}$/;
+const PRODUCT_SET = new Set(PRODUCT_IDS);
+const DEVICE_KEYS = ['id', 'name', 'products', 'workspaceId', 'tokenHash', 'createdAt', 'revokedAt'];
+const DOCUMENT_KEYS = ['revision', 'ciphertext', 'updatedAt', 'writerDeviceId'];
+const STATE_KEYS = ['schemaVersion', 'devices', 'documents'];
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function hasExactKeys(value, expectedKeys) {
+  const keys = Object.keys(value);
+  return keys.length === expectedKeys.length && expectedKeys.every(key => Object.hasOwn(value, key));
+}
+
+function isIsoTimestamp(value) {
+  if (typeof value !== 'string') return false;
+  const milliseconds = Date.parse(value);
+  return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value;
+}
+
+function isSafeWorkspaceId(value) {
+  return typeof value === 'string' &&
+    /^[A-Za-z0-9._:-]{1,64}$/.test(value) &&
+    value !== '.' && value !== '..';
+}
+
+function validateDeviceRecord(mapKey, device) {
+  if (!isRecord(device) || !hasExactKeys(device, DEVICE_KEYS)) {
+    throw new Error('The Brightdesk Services state file contains an invalid device record.');
+  }
+  if (!DEVICE_ID_PATTERN.test(mapKey) || device.id !== mapKey) {
+    throw new Error('The Brightdesk Services device map key does not match its record id.');
+  }
+  if (typeof device.name !== 'string' || device.name.trim().length === 0 ||
+      device.name !== device.name.trim() || device.name.length > 80) {
+    throw new Error('The Brightdesk Services state file contains an invalid device record.');
+  }
+  if (!Array.isArray(device.products) || device.products.length < 1 ||
+      device.products.length > PRODUCT_IDS.length ||
+      device.products.some(product => !PRODUCT_SET.has(product)) ||
+      new Set(device.products).size !== device.products.length) {
+    throw new Error('The Brightdesk Services state file contains an invalid device record.');
+  }
+  if (!isSafeWorkspaceId(device.workspaceId) || !TOKEN_HASH_PATTERN.test(device.tokenHash) ||
+      !isIsoTimestamp(device.createdAt) ||
+      (device.revokedAt !== null && !isIsoTimestamp(device.revokedAt))) {
+    throw new Error('The Brightdesk Services state file contains an invalid device record.');
+  }
+}
+
+function validateDocumentRecord(mapKey, document, devices) {
+  if (typeof mapKey !== 'string' || mapKey.length === 0 || mapKey.length > 256 ||
+      /[\\u0000-\\u001f]/.test(mapKey) ||
+      !isRecord(document) || !hasExactKeys(document, DOCUMENT_KEYS)) {
+    throw new Error('The Brightdesk Services state file contains an invalid document record.');
+  }
+  if (!Number.isSafeInteger(document.revision) || document.revision < 1 ||
+      typeof document.ciphertext !== 'string' ||
+      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(document.ciphertext) ||
+      !isIsoTimestamp(document.updatedAt) ||
+      typeof document.writerDeviceId !== 'string' || !DEVICE_ID_PATTERN.test(document.writerDeviceId)) {
+    throw new Error('The Brightdesk Services state file contains an invalid document record.');
+  }
+  const decoded = Buffer.from(document.ciphertext, 'base64');
+  if (decoded.length === 0 || decoded.length > MAX_CIPHERTEXT_BYTES ||
+      decoded.toString('base64') !== document.ciphertext) {
+    throw new Error('The Brightdesk Services state file contains an invalid document record.');
+  }
+  if (!Object.hasOwn(devices, document.writerDeviceId)) {
+    throw new Error('The Brightdesk Services document record references an unknown writer device.');
+  }
+}
 
 function validateState(value) {
-  if (!value || value.schemaVersion !== 1 || typeof value.devices !== 'object' ||
-      value.devices === null || Array.isArray(value.devices) || typeof value.documents !== 'object' ||
-      value.documents === null || Array.isArray(value.documents)) {
+  if (!isRecord(value) || !hasExactKeys(value, STATE_KEYS) || value.schemaVersion !== 1 ||
+      !isRecord(value.devices) || !isRecord(value.documents)) {
     throw new Error('The Brightdesk Services state file has an unsupported or invalid format.');
+  }
+
+  for (const [mapKey, device] of Object.entries(value.devices)) {
+    validateDeviceRecord(mapKey, device);
+  }
+  for (const [mapKey, document] of Object.entries(value.documents)) {
+    validateDocumentRecord(mapKey, document, value.devices);
   }
   return value;
 }
@@ -70,7 +151,7 @@ export class JsonStateStore {
     let handle;
     try {
       handle = await open(temporaryPath, 'wx', 0o600);
-      await handle.writeFile(JSON.stringify(state, null, 2) + '\n', 'utf8');
+      await handle.writeFile(JSON.stringify(state, null, 2) + '\\n', 'utf8');
       await handle.sync();
       await handle.close();
       handle = undefined;
