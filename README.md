@@ -52,7 +52,7 @@ npm run check
 npm test
 ~~~
 
-The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. The private macOS runner workflow is owner-only: pull requests and pushes from anyone other than the repository owner do not execute contributor-controlled code on that machine. Exact-head run [43389167571](https://github.com/conz20/Brightdesk-Services/actions/runs/43389167571) passed on Node.js 24.22.2: **42 tests passed, 0 failed, 0 skipped**.
+The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. The private macOS runner workflow executes only when triggered by the repository owner; contributor-controlled pull-request code from other authors is not run on that machine. Exact-head run [43415065518](https://github.com/conz20/Brightdesk-Services/actions/runs/43415065518) passed on Node.js 24.22.2: **43 tests passed, 0 failed, 0 skipped**, including the owner-only runner policy regression.
 
 ## API and security notes
 
