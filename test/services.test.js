@@ -343,3 +343,81 @@ test('enrolment rejects an explicitly invalid workspace ID instead of using the 
   });
   assert.deepEqual((await listed.json()).devices, []);
 });
+
+test('state initialisation rejects malformed nested device and document records', async (t) => {
+  const deviceId = 'dev_111111111111111111111111';
+  const anotherDeviceId = 'dev_222222222222222222222222';
+  const timestamp = '2026-11-13T06:00:00.000Z';
+  const device = {
+    id: deviceId,
+    name: 'Test device',
+    products: ['pages'],
+    workspaceId: 'default',
+    tokenHash: 'a'.repeat(64),
+    createdAt: timestamp,
+    revokedAt: null
+  };
+  const document = {
+    revision: 1,
+    ciphertext: Buffer.from('synthetic opaque payload').toString('base64'),
+    updatedAt: timestamp,
+    writerDeviceId: deviceId
+  };
+  const validState = () => ({
+    schemaVersion: 1,
+    devices: { [deviceId]: { ...device } },
+    documents: { 'default:pages:test-document': { ...document } }
+  });
+  const invalidCases = [
+    {
+      name: 'null device record',
+      makeState: () => ({ ...validState(), devices: { [deviceId]: null } }),
+      message: /invalid device record/i
+    },
+    {
+      name: 'device ID that does not match its map key',
+      makeState: () => ({ ...validState(), devices: { [deviceId]: { ...device, id: anotherDeviceId } } }),
+      message: /device map key.*does not match/i
+    },
+    {
+      name: 'null document record',
+      makeState: () => ({ ...validState(), documents: { 'default:pages:test-document': null } }),
+      message: /invalid document record/i
+    },
+    {
+      name: 'non-canonical document ciphertext',
+      makeState: () => ({
+        ...validState(),
+        documents: { 'default:pages:test-document': { ...document, ciphertext: 'not-base64!' } }
+      }),
+      message: /invalid document record/i
+    },
+    {
+      name: 'document referring to an unknown device',
+      makeState: () => ({
+        ...validState(),
+        documents: {
+          'default:pages:test-document': { ...document, writerDeviceId: anotherDeviceId }
+        }
+      }),
+      message: /unknown writer device/i
+    },
+    {
+      name: 'unsupported product in an enrolled device record',
+      makeState: () => ({ ...validState(), devices: { [deviceId]: { ...device, products: ['outlook'] } } }),
+      message: /invalid device record/i
+    }
+  ];
+
+  const directory = await mkdtemp(join(tmpdir(), 'brightdesk-services-state-validation-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+
+  for (const scenario of invalidCases) {
+    await t.test(scenario.name, async () => {
+      const statePath = join(directory, scenario.name.replaceAll(/[^a-z0-9]+/gi, '-') + '.json');
+      await writeFile(statePath, JSON.stringify(scenario.makeState()), 'utf8');
+      const store = new JsonStateStore(statePath);
+      await assert.rejects(store.initialize(), scenario.message);
+    });
+  }
+});
