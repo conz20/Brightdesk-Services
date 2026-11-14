@@ -56,7 +56,7 @@ The tests use Node's built-in test runner and temporary state directories. There
 
 ## API and security notes
 
-See docs/API.md, docs/ARCHITECTURE.md and docs/SECURITY.md.
+See docs/API.md, docs/ARCHITECTURE.md, docs/SECURITY.md and [the scoped threat model](docs/THREAT_MODEL.md).
 
 The experimental payload API accepts base64-encoded opaque test values. It does **not** encrypt data or manage client keys. Use synthetic test values only; never send customer documents or real customer data. This is not customer sync or a verified end-to-end encrypted service. The current JSON state store is a single-process foundation, not a production database. When opening an existing state file, it checks the file identity again after open and rejects a replaced path before reading the state.
 
