@@ -1,62 +1,82 @@
 # Brightdesk Services
 
-Brightdesk Services is optional, owner-operated engineering infrastructure for controlled local development and maintenance workflows. It is not a customer product, a hosted Brightdesk service or part of the ten-product customer suite.
+Experimental owner-operated local service utilities for Brightdesk engineering. This repository is not a customer product, hosted Brightdesk cloud, customer storage service or required dependency for the Suite or any product. It is limited to loopback-only experiments for device enrolment, revocation and synthetic opaque-payload revision tests.
 
-## Current status
+**Status: early engineering experiment — not production-ready or approved for customer use.** The current implementation provides a local health endpoint, administrator-controlled device enrolment and revocation, product-scoped device tokens, workspace isolation and revision-checked storage for synthetic opaque test payloads. It must not store customer documents or connect to customer clients. Services must not be presented as customer synchronisation. **Brightdesk will not have user accounts or sign-in.**
 
-The `main` branch contains this repository scope document. A separate draft implementation is under review in [PR #1](https://github.com/conz20/Brightdesk-Services/pull/1).
+## No-account design
 
-The draft provides a loopback-only local HTTP service for engineering experiments, including:
+Brightdesk Suite and all ten products will not require or offer user accounts, sign-in, email/password registration, cloud identities or account-based subscriptions. Services uses device-level pairing/credentials only in local owner-operated tests. Those device credentials identify a test device, not a person or customer account, and do not enable customer synchronisation. Local use must never require a Services connection, account, or internet access. The administrator enrolment secret is an owner-operated service configuration secret, not a user login.
 
-- A local health endpoint.
-- Administrator-controlled test-device enrolment and revocation.
-- Device-scoped permissions for the ten approved product identifiers.
-- Workspace separation and revision-conflict handling for synthetic opaque payloads.
-- Hashed device tokens rather than persisted plaintext tokens.
-- Request and payload size limits.
-- Owner-restricted local state files on POSIX systems, with symbolic-link rejection.
+## Brightdesk boundaries
 
-The exact-head macOS ARM64 CI run for the current draft passed all 29 regression tests. This is source-level test evidence; it does not establish production readiness or native Windows/Linux operation.
+- Brightdesk-Services provides optional service APIs. It does not own the ten products' business logic or local data models.
+- The ten product repositories remain independently usable and must continue to work offline without this service.
+- Brightdesk-Engine owns shared native/core capabilities; Brightdesk-Common-Libs owns reusable contracts and utilities.
+- Brightdesk-AI owns models, prompts, provider adapters and AI orchestration. AI is not a runtime requirement here.
+- Brightdesk-Release-Tools owns release manifests and artifact verification.
 
-## Mandatory boundaries
+## Included products
 
-- Services is never a customer product or customer runtime dependency.
-- Do not connect it to Brightdesk Suite or any of the ten customer products.
-- Do not describe it as customer cloud sync, online collaboration or a customer document store.
-- It must bind only to `127.0.0.1` or `::1`. Remote, LAN and public bind addresses are rejected.
-- Use synthetic test values only. Never store customer documents or real customer data in the opaque-payload test endpoints.
-- It introduces no customer accounts, sign-ins, passwords, profiles, customer identities, telemetry, advertising, analytics or remote AI.
-- Brightdesk's official update and language-resource delivery rules are separate; this repository is not a general-purpose network service.
+The API recognises exactly these product identifiers: pages, sheets, decks, notes, database, forms, lists, planner, to-do and workspace.
 
-## Security limitations
+## Requirements
 
-The draft is an engineering experiment, not production infrastructure:
+- Node.js **24.22.2** (pinned in .nvmrc and package.json).
+- No third-party runtime or development dependencies are currently required.
 
-- Client-side authenticated encryption, key derivation, key exchange, rotation and recovery are not implemented.
-- The local JSON state store is not encrypted at rest.
-- No remote/LAN deployment, TLS or reverse-proxy deployment path is supported.
-- Distributed rate limiting, abuse protection, multi-process concurrency, backup/restore, retention and deletion workflows are not implemented.
-- Formal threat modelling, independent security review and penetration testing remain outstanding.
+## Local start
 
-Keep the implementation PR draft and unmerged. Do not approve it for customer use or product integration while these limitations remain.
+1. Install/select Node.js 24.22.2.
+2. Create a unique administrator enrolment secret containing at least 32 bytes. For example:
 
-## Supported development platforms
+   ~~~bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+   ~~~
 
-Brightdesk customer software is desktop-only: Windows, macOS and Linux. This repository does not create Android, iPhone, iPad or other mobile editions.
+3. Set the secret and start the service:
 
-## Customer product scope
+   ~~~bash
+   export BRIGHTDESK_SERVICES_ENROLLMENT_SECRET='replace-with-your-generated-secret'
+   npm start
+   ~~~
 
-The approved Brightdesk customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Brightdesk-AI and shared engineering repositories are not additional customer products.
+The service binds to 127.0.0.1:12345 by default and stores its state in ./data/state.json. The data directory is created with restrictive permissions where supported. Do not commit secrets or the data directory.
 
-## Development
+To change the port or data directory, use BRIGHTDESK_SERVICES_PORT or BRIGHTDESK_SERVICES_DATA_DIR. The host is restricted to 127.0.0.1 or ::1; LAN, remote and public binding are rejected. No remote reverse-proxy deployment is supported. The service speaks HTTP and is intended only for local owner-operated testing.
 
-The draft implementation uses Node.js 24.22.2. Its checks are documented in the implementation branch:
+## Tests
 
-~~~sh
-npm ci --no-audit --no-fund
-npm run check:node
+~~~bash
 npm run check
 npm test
 ~~~
 
-These commands and the 29-test result apply to the implementation branch, not to the current `main` branch until the implementation is reviewed and merged. Keep work on feature branches, add regression tests for behaviour changes, and do not bypass the existing review and safety gates.
+The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. The private macOS runner workflow executes only when triggered by the repository owner; contributor-controlled pull-request code from other authors is not run on that machine. Implementation revision `4b5bb5678e3639d4ce1c0fc6ad84248fa230e18f` passed [run 43415255757](https://github.com/conz20/Brightdesk-Services/actions/runs/43415255757) on Node.js 24.22.2: **43 tests passed, 0 failed, 0 skipped**, including the owner-only runner policy regression. The current PR branch contains a later README-only evidence-link update.
+
+## API and security notes
+
+See docs/API.md, docs/ARCHITECTURE.md and docs/SECURITY.md.
+
+The experimental payload API accepts base64-encoded opaque test values. It does **not** encrypt data or manage client keys. Use synthetic test values only; never send customer documents or real customer data. This is not customer sync or a verified end-to-end encrypted service. The current JSON state store is a single-process foundation, not a production database. When opening an existing state file, it checks the file identity again after open and rejects a replaced path before reading the state.
+
+## Reference and originality
+
+The public storytold/artcraft-services repository was reviewed as an architectural reference for service boundaries, API routing, background work and storage. Brightdesk Services is an independent implementation. No ArtCraft source code, assets or proprietary implementation is copied into this repository. Its published licence is restrictive; no code reuse is assumed.
+
+
+## Customer network boundary — not a customer feature
+
+Brightdesk customer software is free forever and has no subscriptions, paid tiers, billing, accounts, sign-in, passwords or profiles. Customer products must remain usable offline. Their only permitted internet activity is checking, downloading and installing official Suite and individual-product updates. This Services repository's device-enrolment and synchronisation API is an experimental, owner-operated development foundation only; it is not approved for customer use, must not be connected to the Suite or product clients, and must not be presented as cloud sync or a customer feature. Do not add customer-facing network dependencies. GitHub access is for owner/developer maintenance only.
+
+## Brightdesk customer platform scope
+
+Brightdesk customer products are desktop-only for Windows, macOS and Linux. This repository does not create Android, iPhone, iPad or other mobile editions. This does not certify Services for native customer-platform deployment: Services remains a loopback-only owner-operated engineering experiment, not a customer dependency.
+
+## Contribution and completion standard
+
+Work is developed on a feature branch and reviewed through a pull request. Do not merge unverified changes or bypass required checks. Keep tests, documentation and implementation aligned. Mark work complete only when the relevant current commit has passed its required verification.
+
+## Brightdesk portfolio
+
+The customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Brightdesk-AI and shared engineering repositories are not additional customer products.
