@@ -52,7 +52,7 @@ npm run check
 npm test
 ~~~
 
-The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. The private macOS runner workflow executes only when triggered by the repository owner; contributor-controlled pull-request code from other authors is not run on that machine. Implementation revision `4b5bb5678e3639d4ce1c0fc6ad84248fa230e18f` passed [run 43415255757](https://github.com/conz20/Brightdesk-Services/actions/runs/43415255757) on Node.js 24.22.2: **43 tests passed, 0 failed, 0 skipped**, including the owner-only runner policy regression. The current PR branch contains a later README-only evidence-link update.
+The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. Current CI runs on GitHub-hosted Ubuntu and is restricted to the repository owner. Historical run [43415255757](https://github.com/conz20/Brightdesk-Services/actions/runs/43415255757) passed 43 tests on Node.js 24.22.2; that run is historical and does not replace fresh checks on the current revision.
 
 ## API and security notes
 
@@ -80,3 +80,8 @@ Work is developed on a feature branch and reviewed through a pull request. Do no
 ## Brightdesk portfolio
 
 The customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Brightdesk-AI and shared engineering repositories are not additional customer products.
+
+
+## GitHub-only CI
+
+Brightdesk Services is an experimental owner-operated engineering repository only. Its CI uses GitHub-hosted Ubuntu and never runs on a personal computer or self-hosted runner. Do not enable paid overages; if included capacity is unavailable, report the blocker.
