@@ -54,15 +54,13 @@ npm test
 
 The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. The private macOS runner workflow executes only when triggered by the repository owner; contributor-controlled pull-request code from other authors is not run on that machine. Implementation revision `4b5bb5678e3639d4ce1c0fc6ad84248fa230e18f` passed [run 43415255757](https://github.com/conz20/Brightdesk-Services/actions/runs/43415255757) on Node.js 24.22.2: **43 tests passed, 0 failed, 0 skipped**, including the owner-only runner policy regression. The current PR branch contains a later README-only evidence-link update.
 
-## API and security notes
+## API overview
 
-See docs/API.md, docs/ARCHITECTURE.md, docs/SECURITY.md and [the scoped threat model](docs/THREAT_MODEL.md).
-
-The experimental payload API accepts base64-encoded opaque test values. It does **not** encrypt data or manage client keys. Use synthetic test values only; never send customer documents or real customer data. This is not customer sync or a verified end-to-end encrypted service. The current JSON state store is a single-process foundation, not a production database. When opening an existing state file, it checks the file identity again after open and rejects a replaced path before reading the state.
+The service exposes local development endpoints for synthetic test payloads. See [API reference](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
 
 ## Reference and originality
 
-The public storytold/artcraft-services repository was reviewed as an architectural reference for service boundaries, API routing, background work and storage. Brightdesk Services is an independent implementation. No ArtCraft source code, assets or proprietary implementation is copied into this repository. Its published licence is restrictive; no code reuse is assumed.
+The public storytold/artcraft-services repository was reviewed as an architectural reference for service boundaries, API routing, background work and storage. Brightdesk Services is an independent implementation. No ArtCraft source code, assets or proprietary implementation is copied into this repository. No external source code, assets or proprietary implementation are copied.
 
 
 ## Customer network boundary — not a customer feature
