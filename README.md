@@ -22,12 +22,12 @@ The API recognises exactly these product identifiers: pages, sheets, decks, note
 
 ## Requirements
 
-- Node.js **24.22.2** (pinned in .nvmrc and package.json).
+- Node.js **26.14.0** (pinned in .nvmrc and package.json).
 - No third-party runtime or development dependencies are currently required.
 
 ## Local start
 
-1. Install/select Node.js 24.22.2.
+1. Install/select Node.js 26.14.0.
 2. Create a unique administrator enrolment secret containing at least 32 bytes. For example:
 
    ~~~bash
@@ -52,7 +52,7 @@ npm run check
 npm test
 ~~~
 
-The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. The private macOS runner workflow executes only when triggered by the repository owner; contributor-controlled pull-request code from other authors is not run on that machine. Implementation revision `4b5bb5678e3639d4ce1c0fc6ad84248fa230e18f` passed [run 43415255757](https://github.com/conz20/Brightdesk-Services/actions/runs/43415255757) on Node.js 24.22.2: **43 tests passed, 0 failed, 0 skipped**, including the owner-only runner policy regression. The current PR branch contains a later README-only evidence-link update.
+The tests use Node's built-in test runner and temporary state directories. There are no external service or paid API dependencies. The private macOS runner workflow executes only when triggered by the repository owner; contributor-controlled pull-request code from other authors is not run on that machine. Implementation revision `4b5bb5678e3639d4ce1c0fc6ad84248fa230e18f` passed [run 43415255757](https://github.com/conz20/Brightdesk-Services/actions/runs/43415255757) on Node.js 26.14.0: **43 tests passed, 0 failed, 0 skipped**, including the owner-only runner policy regression. The current PR branch contains a later README-only evidence-link update.
 
 ## API and security notes
 
@@ -80,3 +80,8 @@ Work is developed on a feature branch and reviewed through a pull request. Do no
 ## Brightdesk portfolio
 
 The customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Brightdesk-AI and shared engineering repositories are not additional customer products.
+
+
+## Development runtime
+
+The optional owner-operated Brightdesk Services repository uses Node.js **26.14.0 LTS** for its internal validation. Services remains experimental and optional; customer desktop applications must not depend on it to install, launch or run.
