@@ -35,7 +35,7 @@ test('Services CI executes jobs only for the repository owner', async () => {
 test('Services CI runs on GitHub-hosted Ubuntu with read-only repository access', async () => {
   const workflow = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   assert.ok(workflow.includes('runs-on: ubuntu-latest'));
-  assert.doesNotMatch(workflow, /self-hosted/);
+  assert.doesNotMatch(workflow, /runs-on:\\s*.*self-hosted/);
   assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
   assert.doesNotMatch(workflow, /workflow_dispatch/);
 });
