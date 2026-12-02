@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   test:
-    # Never execute contributor-controlled pull-request code on the private self-hosted runner.
+    # Restrict execution to the repository owner; do not run untrusted pull-request code.
     if: github.actor == github.repository_owner
-    # Use the existing no-cost private Mac runner; do not start hosted runners.
+    # This owner-only CI job uses standard GitHub-hosted Ubuntu.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
