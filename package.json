@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Optional self-hosted services for Brightdesk products.",
   "engines": {
-    "node": "24.22.2"
+    "node": "26.14.0"
   },
   "scripts": {
     "start": "node src/main.js",
