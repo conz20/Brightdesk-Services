@@ -24,3 +24,11 @@ Bright Desk software is intended to remain local-first. Security changes must no
 ## Repository access
 
 A report, issue, pull request, fork, or contribution does not grant repository access. Collaboration permissions remain repository-specific and require explicit Bright Desk owner approval.
+
+
+## API handling and threat-model references
+
+
+See docs/API.md, docs/ARCHITECTURE.md, docs/SECURITY.md and [the scoped threat model](docs/THREAT_MODEL.md).
+
+The experimental payload API accepts base64-encoded opaque test values. It does **not** encrypt data or manage client keys. Use synthetic test values only; never send customer documents or real customer data. This is not customer sync or a verified end-to-end encrypted service. The current JSON state store is a single-process foundation, not a production database. When opening an existing state file, it checks the file identity again after open and rejects a replaced path before reading the state.
