@@ -25,7 +25,7 @@ The API recognises exactly these product identifiers: pages, sheets, decks, note
 
 ## Requirements
 
-- Node.js **26.14.0** (pinned in .nvmrc and package.json).
+- Node.js **26.15.1** (pinned in .nvmrc and package.json).
 - No third-party runtime or development dependencies are currently required.
 
 ## Local start
@@ -85,4 +85,4 @@ The customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, D
 
 ## Development runtime
 
-The optional owner-operated Brightdesk Services repository uses Node.js **26.14.0 LTS** for its internal validation. Services remains experimental and optional; customer desktop applications must not depend on it to install, launch or run.
+The optional owner-operated Brightdesk Services repository uses Node.js **26.15.1 LTS** for its internal validation. Services remains experimental and optional; customer desktop applications must not depend on it to install, launch or run.
