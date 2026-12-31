@@ -44,7 +44,7 @@ The API recognises exactly these product identifiers: pages, sheets, decks, note
    npm start
    ~~~
 
-The service binds to 127.0.0.1:12345 by default and stores its state in ./data/state.json. The data directory is created with restrictive permissions where supported. Do not commit secrets or the data directory.
+The service binds to 127.0.0.1:12345 by default and stores its state in ./data/state.json. The data directory is created with restrictive permissions where supported. Do not commit secrets or the data directory. Its HTTP server uses explicit 15-second header, 60-second request and 5-second keep-alive limits, with at most 32 request headers.
 
 To change the port or data directory, use BRIGHTDESK_SERVICES_PORT or BRIGHTDESK_SERVICES_DATA_DIR. The host is restricted to 127.0.0.1 or ::1; LAN, remote and public binding are rejected. No remote reverse-proxy deployment is supported. The service speaks HTTP and is intended only for local owner-operated testing.
 
