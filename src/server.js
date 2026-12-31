@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import { MAX_BODY_BYTES, MAX_CIPHERTEXT_BYTES, PRODUCT_IDS, SERVICE_NAME, API_VERSION, isProductId } from './constants.js';
+import { HTTP_HEADERS_TIMEOUT_MS, HTTP_REQUEST_TIMEOUT_MS, HTTP_KEEP_ALIVE_TIMEOUT_MS, MAX_HTTP_HEADERS, MAX_BODY_BYTES, MAX_CIPHERTEXT_BYTES, PRODUCT_IDS, SERVICE_NAME, API_VERSION, isProductId } from './constants.js';
 import { createDeviceToken, getBearerToken, hashToken, secureStringEqual } from './credentials.js';
 
 class HttpError extends Error {
@@ -121,7 +121,7 @@ export function createServicesServer({ store, enrollmentSecret }) {
     throw new Error('BRIGHTDESK_SERVICES_ENROLLMENT_SECRET must contain at least 32 bytes.');
   }
 
-  return createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
     try {
       const segments = getPathSegments(request);
       const method = request.method ?? 'GET';
@@ -225,4 +225,9 @@ export function createServicesServer({ store, enrollmentSecret }) {
       else response.destroy();
     }
   });
+  server.headersTimeout = HTTP_HEADERS_TIMEOUT_MS;
+  server.requestTimeout = HTTP_REQUEST_TIMEOUT_MS;
+  server.keepAliveTimeout = HTTP_KEEP_ALIVE_TIMEOUT_MS;
+  server.maxHeadersCount = MAX_HTTP_HEADERS;
+  return server;
 }
