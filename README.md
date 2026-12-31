@@ -30,7 +30,7 @@ The API recognises exactly these product identifiers: pages, sheets, decks, note
 
 ## Local start
 
-1. Install/select Node.js 26.14.0.
+1. Install/select Node.js 26.15.1, matching the repository's `.node-version`, `.nvmrc` and `package.json` engine requirement.
 2. Create a unique administrator enrolment secret containing at least 32 bytes. For example:
 
    ~~~bash
