@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { isLoopbackHost } from './constants.js';
 import { JsonStateStore } from './store.js';
 import { createServicesServer } from './server.js';
+import { closeServerGracefully } from './shutdown.js';
 
 const enrollmentSecret = process.env.BRIGHTDESK_SERVICES_ENROLLMENT_SECRET;
 const host = process.env.BRIGHTDESK_SERVICES_HOST ?? '127.0.0.1';
@@ -25,6 +26,20 @@ server.listen(port, host, () => {
   process.stdout.write('Device and sync payloads are never logged. Protect the data directory and administrator secret.\n');
 });
 
+let shuttingDown = false;
+async function shutdown() {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  process.stdout.write('Brightdesk Services is stopping; active requests have up to five seconds to finish.\\n');
+  try {
+    await closeServerGracefully(server);
+    process.exit(0);
+  } catch (error) {
+    process.stderr.write('Brightdesk Services could not complete a clean shutdown: ' + error.message + '\\n');
+    process.exit(1);
+  }
+}
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.once(signal, () => server.close(() => process.exit(0)));
+  process.once(signal, () => { void shutdown(); });
 }
